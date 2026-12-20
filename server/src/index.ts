@@ -1,8 +1,7 @@
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
+import sequelize from "./config/database";
 
-dotenv.config(); 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -13,6 +12,17 @@ app.get("/", (req, res) => {
     res.status(200).json({ message: "Servidor corriendo correctamente"})
 })
 
-app.listen(PORT, () => {
-    console.log(`Servidor corriendo en el puerto ${PORT}`)
-})
+const startServer = async () => {
+    try {
+        await sequelize.authenticate();
+        console.log("Conexion a la base de datos establecida correctamente");
+        
+        app.listen(PORT, () => {
+            console.log(`Servidor corriendo en el puerto ${PORT}`)
+        })
+    } catch (error) {
+        console.error("Error al iniciar el servidor: ", error)
+    }
+}
+
+startServer();
