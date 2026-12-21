@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import sequelize from "./config/database";
+import "./models"
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,7 +17,10 @@ const startServer = async () => {
     try {
         await sequelize.authenticate();
         console.log("Conexion a la base de datos establecida correctamente");
-        
+
+        await sequelize.sync();
+        console.log("Tablas sincronizadas correctamente");
+
         app.listen(PORT, () => {
             console.log(`Servidor corriendo en el puerto ${PORT}`)
         })
