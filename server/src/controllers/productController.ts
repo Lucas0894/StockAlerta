@@ -1,12 +1,32 @@
 import { Request, Response } from "express";
-import Product from "../models/Product";
+import { Product, Batch } from "../models";
 import { productSchema, idSchema } from "../../../shared/productSchema"
 import { ForeignKeyConstraintError, DatabaseError } from "sequelize";
 
 export const getProducts = async (req : Request, res : Response) => {
     try {
-        const products = await Product.findAll();
-        return res.status(200).json(products)
+        const products = await Product.findAll({
+            include: {
+                model: Batch,
+                attributes: ["quantity"]
+            }
+        });
+
+        const productWithStock = products.map((product)=>{
+            const batches = product.Batches ?? [];
+            const totalStock = batches.reduce((acc, batch)=>{
+                return acc + batch.quantity
+            }, 0)
+            return {
+                id: product.id,
+                name: product.name,
+                category: product.category,
+                minStock: product.minStock,
+                totalStock,
+                lowStock: totalStock <= product.minStock
+            }
+        })
+        return res.status(200).json(productWithStock)
     }catch (error) {
         console.error(error)
         return res.status(500).json({error: "Error al obtener los productos"})

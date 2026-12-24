@@ -1,5 +1,6 @@
 import { DataTypes, Model } from "sequelize";
 import sequelize from "../config/database";
+import type { BatchInstance } from "./Batch";
 
 interface ProductAttributes {
     id: number;
@@ -10,7 +11,10 @@ interface ProductAttributes {
 
 type ProductCreationAttributes = Omit<ProductAttributes, "id">;
 
-interface ProductInstance extends Model<ProductAttributes, ProductCreationAttributes>, ProductAttributes {}
+interface ProductInstance extends Model<ProductAttributes, ProductCreationAttributes>, ProductAttributes {
+    Batches?:BatchInstance[]
+}
+
 
 const Product = sequelize.define<ProductInstance>("Product", {
     id: {

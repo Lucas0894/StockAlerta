@@ -10,7 +10,7 @@ interface BatchAttributes {
 
 type BatchCreationAttributes = Omit<BatchAttributes, "id">;
 
-interface BatchInstance extends Model<BatchAttributes, BatchCreationAttributes>, BatchAttributes {}
+export interface BatchInstance extends Model<BatchAttributes, BatchCreationAttributes>, BatchAttributes {}
 
 const Batch = sequelize.define<BatchInstance>("Batch", {
     id: {
