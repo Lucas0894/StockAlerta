@@ -5,7 +5,7 @@ interface BatchAttributes {
     id: number;
     productId: number;
     quantity: number;
-    expirationDate: Date;
+    expirationDate: string | null;
 }
 
 type BatchCreationAttributes = Omit<BatchAttributes, "id">;

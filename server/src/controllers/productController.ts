@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import Product from "../models/Product";
 import { productSchema, idSchema } from "../../../shared/productSchema"
-import { ForeignKeyConstraintError } from "sequelize";
+import { ForeignKeyConstraintError, DatabaseError } from "sequelize";
 
 export const getProducts = async (req : Request, res : Response) => {
     try {
@@ -102,7 +102,7 @@ export const updateProduct = async (req : Request, res : Response) => {
             await product.destroy();
             return res.status(200).json({message: "Producto eliminado correctamente"})
         } catch (error) {
-            if(error instanceof ForeignKeyConstraintError) {
+            if(error instanceof ForeignKeyConstraintError || error instanceof DatabaseError && "code" in error.parent && error.parent.code === "23001") {
                 return res.status(409).json({error: "No se puede eliminar el producto porque tiene registros asociados"})
             }
             console.error(error)
