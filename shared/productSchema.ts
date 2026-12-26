@@ -8,13 +8,10 @@ export const productSchema = z.object({
 
 export const idSchema = z.coerce.number().int("El ID debe ser un entero").positive("El ID debe ser un numero positivo")
 
-export const entrySchema = z.object({
-    productId : z.number().int().positive(),
-    quantity : z.number().int("La cantidad debe ser un numero entero").positive("La cantidad debe ser un numero positivo"),
-    expirationDate : z.iso.date().nullable()
-})
-
-export const exitSchema = z.object({
-    batchId : z.number().int().positive(),
-    quantity : z.number().int("La cantidad debe ser un numero entero").positive("La cantidad debe ser un numero positivo")
+export const productQuerySchema = z.object({
+    search : z.string().trim().optional(),
+    category: z.string().trim().optional(),
+    lowStock: z.enum(["true", "false"]).optional(),
+    page: z.coerce.number().int().positive().default(1),
+    limit: z.coerce.number().int().positive().max(100).default(10)
 })

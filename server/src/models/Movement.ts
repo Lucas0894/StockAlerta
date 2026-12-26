@@ -6,10 +6,11 @@ interface MovementAttributes {
     batchId: number;
     type: "IN" | "OUT";
     quantity: number;
+    createdAt: Date
 }
  
 
-type MovementCreationAttributes = Omit<MovementAttributes, "id">;
+type MovementCreationAttributes = Omit<MovementAttributes, "id" | "createdAt">;
 
 interface MovementInstance extends Model<MovementAttributes, MovementCreationAttributes>, MovementAttributes {}
 
@@ -33,6 +34,10 @@ const Movement = sequelize.define<MovementInstance>("Movement", {
         validate: {
             min: 1
         }
+    },
+    createdAt: {
+        type: DataTypes.DATE,
+        allowNull: false
     }
 }, {
     tableName: "movements",

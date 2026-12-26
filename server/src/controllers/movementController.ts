@@ -3,6 +3,7 @@ import { Product, Batch, Movement } from "../models";
 import sequelize from "../config/database";
 import { entrySchema, exitSchema } from "../../../shared/movementSchema";
 import { Transaction } from "sequelize";
+import { formatDate } from "../utils/formatDate";
 
 export const createEntry = async (req: Request , res : Response) => { 
     try {
@@ -57,6 +58,9 @@ export const createEntry = async (req: Request , res : Response) => {
                 if(!batch){
                     return null
                 }
+                if(batch.expirationDate !== null && batch.expirationDate < formatDate(new Date)){
+                    return "expired"
+                }
                 if(batch.quantity < quantity){
                     return false
                 }
@@ -78,6 +82,10 @@ export const createEntry = async (req: Request , res : Response) => {
 
             if(updateBatch === false ){
                 return res.status(409).json({error: "Stock insuficiente"})
+            }
+
+            if(updateBatch === "expired"){
+                return res.status(409).json({error: "No se puede retirar mercaderia vencida"})
             }
 
             return res.status(200).json(updateBatch)
