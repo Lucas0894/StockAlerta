@@ -33,3 +33,9 @@ export interface Summary {
     expiringSoon: number;
     expired: number;
 }
+
+export interface ProductFormData {
+    name: string;
+    category: string;
+    minStock: number;
+}
