@@ -1,4 +1,4 @@
-import { DataTypes, Model  } from "sequelize";
+import { DataTypes, Model } from "sequelize";
 import sequelize from "../config/database";
 
 interface BatchAttributes {
@@ -10,7 +10,7 @@ interface BatchAttributes {
 
 type BatchCreationAttributes = Omit<BatchAttributes, "id">;
 
-export interface BatchInstance extends Model<BatchAttributes, BatchCreationAttributes>, BatchAttributes {}
+export interface BatchInstance extends Model<BatchAttributes, BatchCreationAttributes>, BatchAttributes { }
 
 const Batch = sequelize.define<BatchInstance>("Batch", {
     id: {
@@ -27,7 +27,7 @@ const Batch = sequelize.define<BatchInstance>("Batch", {
         allowNull: false,
         validate: {
             min: 0
-        }    
+        }
     },
     expirationDate: {
         type: DataTypes.DATEONLY,

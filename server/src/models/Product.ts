@@ -12,7 +12,7 @@ interface ProductAttributes {
 type ProductCreationAttributes = Omit<ProductAttributes, "id">;
 
 interface ProductInstance extends Model<ProductAttributes, ProductCreationAttributes>, ProductAttributes {
-    Batches?:BatchInstance[]
+    Batches?: BatchInstance[]
 }
 
 
@@ -37,7 +37,7 @@ const Product = sequelize.define<ProductInstance>("Product", {
             min: 0
         }
     }
-},{
+}, {
     tableName: "products",
     timestamps: true
 })

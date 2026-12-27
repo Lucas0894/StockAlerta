@@ -15,7 +15,7 @@ app.use("/products", productRoutes);
 app.use("/movements", movementRoutes);
 
 app.get("/", (req, res) => {
-    res.status(200).json({ message: "Servidor corriendo correctamente"})
+    res.status(200).json({ message: "Servidor corriendo correctamente" })
 })
 
 const startServer = async () => {

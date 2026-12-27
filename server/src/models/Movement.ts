@@ -1,4 +1,4 @@
-import { DataTypes, Model  } from "sequelize";
+import { DataTypes, Model } from "sequelize";
 import sequelize from "../config/database";
 
 interface MovementAttributes {
@@ -8,11 +8,11 @@ interface MovementAttributes {
     quantity: number;
     createdAt: Date
 }
- 
+
 
 type MovementCreationAttributes = Omit<MovementAttributes, "id" | "createdAt">;
 
-interface MovementInstance extends Model<MovementAttributes, MovementCreationAttributes>, MovementAttributes {}
+interface MovementInstance extends Model<MovementAttributes, MovementCreationAttributes>, MovementAttributes { }
 
 const Movement = sequelize.define<MovementInstance>("Movement", {
     id: {
