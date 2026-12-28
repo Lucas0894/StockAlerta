@@ -1,29 +1,88 @@
 
 import { useSearchParams } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
 
-function ProductFilters(){
-    const [searchParams, setSearchParams] = useSearchParams();
 
-    const handleFilter = (key:string, value: string)=>{
-        const params = new URLSearchParams(searchParams);
+function ProductFilters() {
+  const [searchParams, setSearchParams] = useSearchParams();
 
-        if(value){
-            params.set(key, value);
-        }else{
-            params.delete(key);
-        }
+  const [search, setSearch] = useState(
+    searchParams.get("search") ?? ""
+  );
 
-        params.set("page", "1");
+  const [category, setCategory] = useState(
+    searchParams.get("category") ?? ""
+  );
 
-        setSearchParams(params)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setSearch(searchParams.get("search") ?? "");
+    setCategory(searchParams.get("category") ?? "");
+
+    return () => {
+      if (timer.current !== null) {
+        clearTimeout(timer.current);
+      }
     };
+  }, [searchParams]);
 
-    const clearFilters = ()=>{
-        setSearchParams({});
+  const handleFilter = (
+    key: string,
+    value: string
+  ) => {
+    const params = new URLSearchParams(searchParams);
+
+    if (timer.current !== null) {
+      clearTimeout(timer.current);
     }
 
-    return (
-        <section
+    if (key === "search") {
+      setSearch(value);
+    }
+
+    if (key === "category") {
+      setCategory(value);
+    }
+
+    const filters = {
+      search,
+      category,
+      [key]: value
+    };
+
+    Object.entries(filters).forEach(([filter, content]) => {
+      if (content) {
+        params.set(filter, content);
+      } else {
+        params.delete(filter);
+      }
+    });
+
+    params.set("page", "1");
+
+    if (key === "lowStock") {
+      setSearchParams(params);
+      return;
+    }
+
+    timer.current = setTimeout(() => {
+      setSearchParams(params);
+    }, 400);
+  };
+
+  const clearFilters = () => {
+    if (timer.current !== null) {
+      clearTimeout(timer.current);
+    }
+
+    setSearch("");
+    setCategory("");
+    setSearchParams({});
+  };
+
+  return (
+    <section
       aria-label="Filtros de inventario"
       className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"
     >
@@ -39,7 +98,7 @@ function ProductFilters(){
           id="search"
           type="search"
           placeholder="Ej. Leche"
-          value={searchParams.get("search") ?? ""}
+          value={search}
           onChange={(e) => handleFilter("search", e.target.value)}
           className="w-full bg-white border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600"
         />
@@ -57,7 +116,7 @@ function ProductFilters(){
           id="category"
           type="text"
           placeholder="Ej. Lácteos"
-          value={searchParams.get("category") ?? ""}
+          value={category}
           onChange={(e) => handleFilter("category", e.target.value)}
           className="w-full bg-white border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600"
         />
@@ -93,7 +152,7 @@ function ProductFilters(){
         </button>
       </div>
     </section>
-    )
+  )
 }
 
 export default ProductFilters;
