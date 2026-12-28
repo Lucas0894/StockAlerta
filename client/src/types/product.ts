@@ -20,7 +20,7 @@ export interface Product {
 }
 
 export interface ProductResponse {
-    totalProduct: number;
+    totalProducts: number;
     totalPages: number;
     currentPage: number;
     products: Product[];
@@ -38,4 +38,25 @@ export interface ProductFormData {
     name: string;
     category: string;
     minStock: number;
+}
+
+export interface EntryData {
+    productId: number;
+    quantity: number;
+    expirationDate: string | null;
+}
+
+export interface ExitData {
+    batchId: number;
+    quantity: number;
+}
+
+export interface RestockProduct {
+    id: number;
+    name: string;
+    category: string;
+    minStock: number;
+    availableStock: number;
+    totalSales: number;
+    outOfStock: boolean;
 }

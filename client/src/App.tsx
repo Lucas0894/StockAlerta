@@ -8,11 +8,11 @@ import ProductList from './components/ProductList.tsx';
 import ProductFilters from './components/ProductFilters.tsx';
 import Pagination from './components/Pagination.tsx';
 import ProductForm from './components/ProductForm.tsx';
-
+import MovementForm from './components/MovementForm.tsx';
+import RestockList from './components/RestockList.tsx';
 
 function App() {
   const [searchParams, setSearchParams] = useSearchParams();
-
   const [data, setData] = useState<ProductResponse | null>(null);
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -21,6 +21,8 @@ function App() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [movementType, setMovementType] = useState<"IN" | "OUT" | null>(null);
+  const [pendingExit, setPendingExit] = useState<{ productId: number; quantity: number } | null>(null)
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,6 +35,7 @@ function App() {
         const response = await getProduct(searchParams, controller.signal)
         if (!controller.signal.aborted) {
           setData(response)
+          setPendingExit(null)
         }
       } catch (error) {
         if (!controller.signal.aborted) {
@@ -60,11 +63,13 @@ function App() {
     setShowForm(false);
     setSelectedProduct(null)
     setRefresh((prev) => prev + 1)
+    setMovementType(null);
   }
 
   const handleCancel = () => {
     setShowForm(false);
     setSelectedProduct(null)
+    setMovementType(null)
   }
 
   const handleDelete = async (product: Product) => {
@@ -101,6 +106,34 @@ function App() {
     }
   };
 
+  const handleMovement = (product: Product, type: "IN" | "OUT" | null) => {
+    setSelectedProduct(product);
+    setMovementType(type);
+  };
+
+  const handleOptimisticExit = (productId: number, quantity: number) => {
+    setPendingExit({ productId, quantity });
+  };
+
+  const handleRollBack = () => {
+    setPendingExit(null);
+  }
+
+  const displayedProducts = data?.products.map((product) => {
+    if (!pendingExit || product.id !== pendingExit.productId) {
+      return product;
+    }
+
+    const availableStock = product.availableStock - pendingExit.quantity;
+
+    return {
+      ...product,
+      availableStock,
+      totalStock: product.totalStock - pendingExit.quantity,
+      lowStock: availableStock <= product.minStock
+    };
+  }) ?? [];
+
 
   return (
     <>
@@ -123,7 +156,7 @@ function App() {
           <button
             type="button"
             onClick={() => setShowForm(true)}
-            disabled={showForm}
+            disabled={showForm || movementType !== null || deletingId !== null}
             aria-expanded={showForm}
             className="bg-emerald-700 text-white px-5 py-3 rounded-lg font-medium hover:bg-emerald-800 transition-colors cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
           >
@@ -138,6 +171,17 @@ function App() {
             product={selectedProduct}
             onSuccess={handleSuccess}
             onCancel={handleCancel}
+          />
+        )}
+
+        {movementType && selectedProduct && (
+          <MovementForm
+            product={selectedProduct}
+            type={movementType}
+            onSuccess={handleSuccess}
+            onCancel={handleCancel}
+            onOptimisticExit={handleOptimisticExit}
+            onRollback={handleRollBack}
           />
         )}
 
@@ -181,8 +225,8 @@ function App() {
                 </h2>
 
                 <span className="text-sm text-slate-500">
-                  {data.totalProduct}
-                  {data.totalProduct === 1 ? " producto" : " productos"}
+                  {data.totalProducts}
+                  {data.totalProducts === 1 ? " producto" : " productos"}
                 </span>
               </div>
 
@@ -198,16 +242,19 @@ function App() {
                 </div>
               ) : (
                 <ProductList
-                  products={data.products}
+                  products={displayedProducts}
                   onEdit={handleEdit}
                   onDelete={handleDelete}
                   deletingId={deletingId}
-                  formOpen={showForm} />
+                  formOpen={showForm || movementType !== null}
+                  onMovement={handleMovement}
+                />
               )}
               <Pagination
                 currentPage={data.currentPage}
                 totalPages={data.totalPages}
               />
+              <RestockList key={refresh} />
             </section>
           </>
         )}

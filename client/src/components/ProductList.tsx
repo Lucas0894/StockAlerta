@@ -7,9 +7,10 @@ interface ProductListProps {
     onDelete: (product: Product) => Promise<void>;
     deletingId: number | null;
     formOpen: boolean;
+    onMovement: (product: Product, type: "IN" | "OUT") => void
 }
 
-function ProductList({ products, onEdit, formOpen, onDelete, deletingId }: ProductListProps) {
+function ProductList({ products, onEdit, formOpen, onDelete, deletingId, onMovement }: ProductListProps) {
     return (
         <div
             className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm"
@@ -93,6 +94,29 @@ function ProductList({ products, onEdit, formOpen, onDelete, deletingId }: Produ
                             </td>
                             <td className="px-5 py-4">
                                 <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => onMovement(product, "IN")}
+                                        disabled={formOpen || deletingId !== null}
+                                        aria-label={`Registrar entrada de ${product.name}`}
+                                        className="bg-emerald-50 text-emerald-700 px-3 py-2 rounded-lg font-medium hover:bg-emerald-100 transition-colors cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-600 whitespace-nowrap"
+                                    >
+                                        + Entrada
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => onMovement(product, "OUT")}
+                                        disabled={
+                                            formOpen ||
+                                            deletingId !== null ||
+                                            product.availableStock === 0
+                                        }
+                                        aria-label={`Registrar salida de ${product.name}`}
+                                        className="bg-orange-50 text-orange-700 px-3 py-2 rounded-lg font-medium hover:bg-orange-100 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-orange-600 whitespace-nowrap"
+                                    >
+                                        - Salida
+                                    </button>
 
                                     <button
                                         type="button"

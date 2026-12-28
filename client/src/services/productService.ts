@@ -1,5 +1,5 @@
 
-import type { ProductResponse, ProductFormData } from "../types/product";
+import type { ProductResponse, ProductFormData, RestockProduct } from "../types/product";
 
 const API_URL = "http://localhost:3001"
 
@@ -64,3 +64,16 @@ export const deleteProduct = async (id: number): Promise<void> => {
     throw new Error("Error al eliminar el producto");
   }
 };
+
+export const getRestockList = async (signal: AbortSignal): Promise<RestockProduct[]> =>{
+  const response = await fetch(`${API_URL}/products/restock`,{
+    signal
+  })
+  if(!response.ok){
+    throw new Error("Error al obtener la lista de reposicion")
+  }
+
+  const data: RestockProduct[] = await response.json();
+
+  return data;
+}

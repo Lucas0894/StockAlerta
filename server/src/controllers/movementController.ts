@@ -45,11 +45,25 @@ export const createExit = async (req: Request, res: Response) => {
     try {
         const result = exitSchema.safeParse(req.body)
 
+
         if (!result.success) {
             return res.status(400).json({ error: result.error.issues })
         }
 
         const { batchId, quantity } = result.data;
+
+        if (
+            process.env.NODE_ENV === "development" &&
+            process.env.SIMULATE_EXIT_ERROR === "true"
+        ) {
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+
+            return res.status(500).json({
+                error: "Error simulado al registrar la salida"
+            });
+        }
+
+
         const updateBatch = await sequelize.transaction(async (transaction) => {
             const batch = await Batch.findByPk(batchId, {
                 transaction,
