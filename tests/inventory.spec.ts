@@ -162,3 +162,96 @@ test("Mantener los resultados de la última búsqueda", async ({ page }) => {
         name: "Crema de leche"
     })).not.toBeVisible();
 });
+
+test("Descartar una respuesta antigua que llega tarde", async ({ page }) => {
+    await page.goto("/products");
+    await page.evaluate(() => {
+        const originalFetch = window.fetch;
+
+        window.fetch = async (input, options) => {
+            const url = new URL(
+                input instanceof Request ? input.url : String(input),
+                window.location.href
+            );
+            const search = url.searchParams.get("search");
+            if (search !== "Primero" && search !== "Segundo") {
+                return originalFetch(input, options);
+            }
+            if (search === "Primero") {
+                await new Promise<void>((resolve) => {
+                    window.addEventListener(
+                        "liberarRespuesta",
+                        () => resolve(),
+                        { once: true }
+                    );
+
+                    document.body.dataset.firstRequest = "true";
+                });
+            }
+            const product = {
+                id: search === "Primero" ? 1 : 2,
+                name: search,
+                category: "Alimentos",
+                minStock: 10,
+                totalStock: 20,
+                availableStock: 20,
+                lowStock: false,
+                hasExpired: false,
+                hasExpiringSoon: false,
+                batches: []
+            };
+            const response = Response.json({
+                totalProducts: 1,
+                totalPages: 1,
+                currentPage: 1,
+                products: [product],
+                summary: {
+                    total: 1,
+                    lowStock: 0,
+                    expired: 0,
+                    expiringSoon: 0
+                }
+            });
+            if (search === "Primero") {
+                const originalJson = response.json.bind(response);
+
+                response.json = async () => {
+                    const data = await originalJson();
+
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            document.body.dataset.firstResponse = "true";
+                        });
+                    });
+
+                    return data;
+                };
+            }
+
+            return response;
+        };
+    });
+    const searchInput = page.getByLabel("Buscar producto");
+    await searchInput.fill("Primero");
+    await page.waitForFunction(() =>
+        document.body.dataset.firstRequest === "true"
+    );
+    await searchInput.fill("Segundo");
+    await expect(page.getByRole("rowheader", {
+        name: "Segundo"
+    })).toBeVisible();
+    await page.evaluate(() => {
+        window.dispatchEvent(new Event("liberarRespuesta"));
+    });
+    await page.waitForFunction(() =>
+        document.body.dataset.firstResponse === "true"
+    );
+    await expect(page.getByRole("rowheader", {
+        name: "Segundo"
+    })).toBeVisible();
+
+    await expect(page.getByRole("rowheader", {
+        name: "Primero"
+    })).not.toBeVisible();
+
+});

@@ -124,6 +124,7 @@ Para ver las acciones en el navegador, ejecutá `npm run test:headed`. Antes de 
 
 - La primera prueba crea un producto, registra una entrada y una salida, recarga la página y comprueba el stock persistido. Después intercepta una salida para verificar el descuento temporal, el aviso de error y la recuperación del valor anterior. **El producto y los movimientos exitosos quedan en la base configurada.** Usá una base de desarrollo.
 - La segunda prueba simula las respuestas de dos búsquedas y verifica que la solicitud anterior se cancele y se mantenga visible el último resultado. Los productos de esta prueba no tienen que existir en PostgreSQL.
+- La tercera prueba simula respuestas fuera de orden. Comprueba que una respuesta antigua que llega tarde no reemplace los resultados de la última búsqueda.
 
 Para verificar los tipos del servidor y generar la compilación del cliente, ejecutá desde la raíz los siguientes comandos.
 
